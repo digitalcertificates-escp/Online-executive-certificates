@@ -93,10 +93,15 @@ button,select{font:inherit;min-height:42px;padding:.42rem .68rem;border-radius:.
 .chapter-writing>.rich-reflection{background:#fffaf0}
 .print-number{display:block;text-align:right;padding:.22rem .45rem;color:#615777;font-size:.72rem}
 .rich-reflection{border:1px solid #a68fb7;border-radius:.45rem;background:#fff;overflow:hidden;min-width:0}
-.rich-toolbar{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;padding:.35rem;background:#f3eef9;border-bottom:1px solid #dcd0e8}
-.rich-toolbar button,.rich-toolbar select{min-height:36px;font-size:.81rem;padding:.27rem .5rem;line-height:1.2}
-.rich-toolbar button[aria-pressed=true]{background:#e2d4f7;border-color:#8055aa}
-.rich-toolbar button:hover,.rich-toolbar select:hover{background:#efe4fa}
+/* A slim, neutral toolbar so the page reads like a writing surface. */
+.rich-toolbar{display:flex;flex-wrap:nowrap;align-items:center;gap:1px;padding:1px 5px;background:#fff;border-bottom:1px solid #eeebf0;color:#49434c}
+.rich-toolbar .tool-icon,.rich-color-control{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;min-height:28px;min-width:30px;width:30px;margin:0;padding:0;border:0;border-radius:4px;background:transparent;color:inherit;font:600 .85rem/1 system-ui,sans-serif}
+.rich-toolbar .tool-icon:hover,.rich-color-control:hover,.rich-toolbar .tool-icon[aria-pressed=true]{background:#f1eef3}
+.rich-toolbar .tool-icon:focus-visible,.rich-color-control:focus-within{outline:2px solid #725688;outline-offset:-2px}
+.rich-toolbar svg{width:15px;height:15px;display:block}
+.rich-color-control{margin:0 4px 0 1px}
+.rich-color-control select{opacity:0;position:absolute;inset:0;width:100%;height:100%;min-height:0;cursor:pointer}
+.rich-attach-icon{margin-left:3px!important}
 .rich-input{display:block;width:100%;min-height:104px;max-height:430px;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;padding:.63rem .7rem;font:16px/1.48 system-ui,sans-serif;color:#211545;background:#fff;scroll-margin-top:9rem}
 .rich-input:empty::before{content:attr(data-placeholder);color:#615777;pointer-events:none}
 .rich-input:focus{outline:2px solid #663a99;outline-offset:-2px}
@@ -111,7 +116,7 @@ button,select{font:inherit;min-height:42px;padding:.42rem .68rem;border-radius:.
 .rich-feedback{display:block;margin:0;padding:.35rem .5rem;color:#652458;font-size:.82rem}
 .rich-feedback:empty{display:none}
 .attachment-help{margin:.35rem 0 0;color:#594b6a;font-size:.79rem;line-height:1.35}
-@media(max-width:540px){.rich-toolbar button,.rich-toolbar select{min-height:44px}.chapter-writing{padding-inline:5%}}
+@media(max-width:540px){.rich-toolbar .tool-icon,.rich-color-control{min-height:35px;min-width:35px}.chapter-writing{padding-inline:5%}}
 </style></head>
 <body>
 <header><div class="wrap mast"><div><p class="eyebrow">AI and Financial Innovation</p><h1>My Learning Playbook</h1></div>
@@ -267,7 +272,7 @@ function renderResponsiveCapstone(page,entry){
   label.append(i<6?f.label:'My reflection');
   question.id='question-'+id;hint.id='reflection-note-'+id;
   hint.append('No word limit. Select ',node('strong','','Save reflection'),' to download your answer as a PDF later.');
-  card.append(label,question,createReflection(index,f,question.id+' '+hint.id),hint,node('p','attachment-help','Files and photos stay in this browser. Up to 10 MB per file.'));body.append(card);
+  card.append(label,question,createReflection(index,f,question.id+' '+hint.id),hint);body.append(card);
  }
  artboard.append(brand,body);page.replaceChildren(artboard);
 }
@@ -300,7 +305,7 @@ function render(){
    crop.append(img);artboard.prepend(crop);
    hint.id='reflection-note-'+id;
    hint.append('No word limit. Select ',node('strong','','Save reflection'),' to download your answer as a PDF later.');
-   writing.append(createReflection(index,f,hint.id),node('p','attachment-help','Files and photos stay in this browser. Up to 10 MB per file.'));
+   writing.append(createReflection(index,f,hint.id));
    number.setAttribute('aria-hidden','true');
    page.append(writing,number,hint);
   }else{
@@ -589,6 +594,12 @@ function fillRuns(el,runs){
   span.textContent=r.text;el.append(span);
  }
 }
+function toolIcon(paths){
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+ for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);
+ for(const d of paths){const path=document.createElementNS(ns,'path');path.setAttribute('d',d);svg.append(path);}
+ return svg;
+}
 function createReflection(i,f,description){
  const id=idFor(i,f),stored=draftRich[id]||richNotes[id];
  let files=Array.isArray(stored?.files)?[...stored.files]:[];
@@ -622,7 +633,7 @@ function createReflection(i,f,description){
   }
  }
  function editButton(title,caption,command){
-  const button=node('button','',caption);
+  const button=node('button','tool-icon',caption);
   button.type='button';button.title=title;button.setAttribute('aria-label',title);
   button.setAttribute('aria-pressed','false');
   if(command==='bold')button.style.fontWeight='bold';
@@ -636,7 +647,8 @@ function createReflection(i,f,description){
  function refreshButtons(){
   for(const [b,c] of [[bold,'bold'],[italic,'italic']])b.setAttribute('aria-pressed',String(document.queryCommandState(c)));
  }
- const color=node('select');color.setAttribute('aria-label','Text color');
+ const color=node('select'),colorControl=node('span','rich-color-control');color.setAttribute('aria-label','Text color');
+ colorControl.title='Text color';colorControl.append(toolIcon(['M5 16 10 5 15 16','M7 12h6','M4 20h12','M18 10l2 2 2-2']),color);
  const placeholder=node('option','','Text color');placeholder.value='';placeholder.disabled=true;placeholder.selected=true;color.append(placeholder);
  for(const [value,name] of Object.entries(textColors)){const item=node('option','',name);item.value=value;color.append(item);}
  color.addEventListener('pointerdown',remember);
@@ -646,7 +658,9 @@ function createReflection(i,f,description){
  edit.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData?.getData('text/plain')||'');});
  edit.addEventListener('drop',e=>e.preventDefault());
  function makeFilePicker(photo){
-  const caption=photo?'Add photo':'Attach file',button=node('button','',caption),input=node('input');
+  const caption=photo?'Add photo':'Attach file',button=node('button','tool-icon '+(photo?'':'rich-attach-icon')),input=node('input');
+  button.setAttribute('aria-label',caption);button.title=caption+' (up to 10 MB, saved in this browser)';
+  button.append(toolIcon(photo?['M3 5h18v14H3z','M3 16l5-5 3 3 3-3 7 6','M16 8h.1']:['M20.5 11.5 12 20a5 5 0 0 1-7-7l9-9a3 3 0 0 1 4.2 4.2l-9 9a1.5 1.5 0 0 1-2.1-2.1l8.4-8.4']));
   button.type='button';input.type='file';input.multiple=true;input.hidden=true;
   if(photo)input.accept='image/jpeg,image/png,image/webp,image/gif';
   button.addEventListener('click',()=>input.click());
@@ -695,7 +709,7 @@ function createReflection(i,f,description){
    item.append(download,remove);assets.append(item);
   }
  }
- tools.append(bold,italic,color,...makeFilePicker(false),...makeFilePicker(true));
+ tools.append(bold,italic,colorControl,...makeFilePicker(false),...makeFilePicker(true));
  shell.append(tools,edit,assets,status);renderFiles();return shell;
 }
 
