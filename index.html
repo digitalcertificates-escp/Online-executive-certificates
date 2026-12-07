@@ -87,6 +87,31 @@ button,select{font:inherit;min-height:42px;padding:.42rem .68rem;border-radius:.
 #saveReflection{--tool-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%204H17L20%207V20H4Z%20M8%204V10H16V4%20M8%2020V14H16V20%22%2F%3E%3C%2Fsvg%3E")}
 #prev{--tool-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M19%2012H5%20M11%206L5%2012L11%2018%22%2F%3E%3C%2Fsvg%3E")}
 #next{--tool-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2012H19%20M13%206L19%2012L13%2018%22%2F%3E%3C%2Fsvg%3E")}
+.chapter-printed{position:relative;overflow:hidden}
+.chapter-printed>.art{position:absolute;inset:0 auto auto 0}
+.chapter-writing{margin:0;padding:0 8.33% .45rem;background:#fff}
+.chapter-writing>.rich-reflection{background:#fffaf0}
+.print-number{display:block;text-align:right;padding:.22rem .45rem;color:#615777;font-size:.72rem}
+.rich-reflection{border:1px solid #a68fb7;border-radius:.45rem;background:#fff;overflow:hidden;min-width:0}
+.rich-toolbar{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;padding:.35rem;background:#f3eef9;border-bottom:1px solid #dcd0e8}
+.rich-toolbar button,.rich-toolbar select{min-height:36px;font-size:.81rem;padding:.27rem .5rem;line-height:1.2}
+.rich-toolbar button[aria-pressed=true]{background:#e2d4f7;border-color:#8055aa}
+.rich-toolbar button:hover,.rich-toolbar select:hover{background:#efe4fa}
+.rich-input{display:block;width:100%;min-height:104px;max-height:430px;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;padding:.63rem .7rem;font:16px/1.48 system-ui,sans-serif;color:#211545;background:#fff;scroll-margin-top:9rem}
+.rich-input:empty::before{content:attr(data-placeholder);color:#615777;pointer-events:none}
+.rich-input:focus{outline:2px solid #663a99;outline-offset:-2px}
+.chapter-writing .rich-input{min-height:135px}
+.rich-assets{display:grid;gap:.4rem;padding:.4rem}
+.rich-assets:empty{display:none}
+.rich-asset{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;min-width:0;padding:.3rem;border:1px solid #e6dcef;border-radius:.42rem;background:#fffcff}
+.rich-asset img{display:block;max-width:min(100%,144px);max-height:100px;border-radius:.27rem;object-fit:contain}
+.rich-asset button{min-height:32px;font-size:.8rem;margin:0}
+.rich-asset .asset-download{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word;text-align:left;background:#fff}
+.rich-asset .asset-remove{margin-left:auto}
+.rich-feedback{display:block;margin:0;padding:.35rem .5rem;color:#652458;font-size:.82rem}
+.rich-feedback:empty{display:none}
+.attachment-help{margin:.35rem 0 0;color:#594b6a;font-size:.79rem;line-height:1.35}
+@media(max-width:540px){.rich-toolbar button,.rich-toolbar select{min-height:44px}.chapter-writing{padding-inline:5%}}
 </style></head>
 <body>
 <header><div class="wrap mast"><div><p class="eyebrow">AI and Financial Innovation</p><h1>My Learning Playbook</h1></div>
@@ -113,29 +138,50 @@ function titleFor(i){
 }
 const compactSidebar=window.matchMedia('(max-width:820px)');
 const sections=[[0,'Cover'],[1,'Learning journey'],[2,'1 · Business model innovation'],[6,'2 · Fintech fundamentals'],[10,'3 · AI in finance'],[17,'4 · Decentralised finance'],[23,'5 · Implementing AI in finance'],[28,'6 · AI in finance (advanced)'],[35,'Capstone project']];
-let notes={},drafts=Object.create(null),index=0,bookmark=null,storage=true,turn=null,touch=null,feedback='';
-try{const old=JSON.parse(localStorage.getItem(key)||'null');if(old&&old.notes&&typeof old.notes==='object'){notes=old.notes;if(valid(old.index))index=old.index;if(valid(old.bookmark))bookmark=old.bookmark;}}catch{storage=false;}
+let notes={},richNotes={},drafts=Object.create(null),index=0,bookmark=null,storage=true,turn=null,touch=null,feedback='';
+try{const old=JSON.parse(localStorage.getItem(key)||'null');if(old&&old.notes&&typeof old.notes==='object'){notes=old.notes;if(old.richNotes&&typeof old.richNotes==='object')richNotes=old.richNotes;if(valid(old.index))index=old.index;if(valid(old.bookmark))bookmark=old.bookmark;}}catch{storage=false;}
 function valid(i){return Number.isInteger(i)&&i>=0&&i<pages.length;}
-function persist(snapshot=notes){
- try{localStorage.setItem(key,JSON.stringify({notes:snapshot,index,bookmark}));storage=true;return true;}catch{storage=false;return false;}
+function persist(snapshot=notes,richSnapshot=richNotes){
+ try{localStorage.setItem(key,JSON.stringify({notes:snapshot,richNotes:richSnapshot,index,bookmark}));storage=true;return true;}catch{storage=false;return false;}
 }
 const idFor=(i,f)=>(i+1)+'-'+f.key;
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const valueFor=(i,f)=>{const k=idFor(i,f);return own(drafts,k)?drafts[k]:typeof notes[k]==='string'?notes[k]:'';};
 function saveStatus(){
  const fields=pages[index].fields, dirty=fields.some(f=>own(drafts,idFor(index,f)));
- $('saveReflection').disabled=!dirty;
- $('saveReflection').textContent=!dirty&&fields.some(f=>valueFor(index,f).trim())?'Saved':'Save reflection';
- const message=feedback||(!storage?(dirty?'Could not save in this browser. Keep this tab open.':'This browser may not allow saving.'):(dirty?'Unsaved changes on this page.':fields.some(f=>valueFor(index,f).trim())?'Saved privately in this browser.':'Your reflections are private. Nothing is posted automatically.'));
+ const present=fields.some(f=>valueFor(index,f).trim()||(draftRich[idFor(index,f)]||richNotes[idFor(index,f)])?.files?.length);
+ $('saveReflection').disabled=!dirty||busySaving;
+ $('saveReflection').textContent=busySaving?'Saving…':!dirty&&present?'Saved':'Save reflection';
+ const message=feedback||(!storage?(dirty?'Could not save in this browser. Keep this tab open.':'This browser may not allow saving.'):(dirty?'Unsaved changes on this page.':present?'Saved privately in this browser.':'Your reflections are private. Nothing is posted automatically.'));
  if($('status').textContent!==message)$('status').textContent=message;
 }
-function saveCurrent(){
+async function saveCurrent(){
+ if(busySaving)return;
  const keys=pages[index].fields.map(f=>idFor(index,f)).filter(k=>own(drafts,k));
  if(!keys.length)return;
- const snapshot={...notes};for(const k of keys){if(drafts[k])snapshot[k]=drafts[k];else delete snapshot[k];}
- if(persist(snapshot)){notes=snapshot;for(const k of keys)delete drafts[k];feedback='Saved privately in this browser.';}
- else feedback='Could not save in this browser. Keep this tab open.';
- saveStatus();
+ const changes=keys.map(k=>[k,drafts[k],draftRich[k]]),snapshot={...notes},nextRich={...richNotes},removed=[],toStore=[];
+ for(const [k,value,rich] of changes){
+  if(value)snapshot[k]=value;else delete snapshot[k];
+  if(rich){
+   for(const f of richNotes[k]?.files||[])if(!rich.files.some(n=>n.id===f.id))removed.push(f.id);
+   if(value.trim()||rich.files.length)nextRich[k]=rich;
+   else delete nextRich[k];
+   for(const f of rich.files)if(stagedFiles.has(f.id))toStore.push([f.id,stagedFiles.get(f.id)]);
+  }
+ }
+ busySaving=true;saveStatus();
+ try{
+  await storeFiles(toStore);
+  if(!persist(snapshot,nextRich))throw Error('Storage unavailable');
+  notes=snapshot;richNotes=nextRich;
+  for(const [k,v,r] of changes){
+   if(drafts[k]===v&&draftRich[k]===r){delete drafts[k];delete draftRich[k];}
+  }
+  for(const [id] of toStore)stagedFiles.delete(id);
+  void removeFiles(removed);
+  feedback=pages[index].fields.some(f=>own(drafts,idFor(index,f)))?'New changes on this page are still unsaved.':'Saved privately in this browser.';
+ }catch{feedback='Could not save in this browser. Keep this tab open and try again.';}
+ finally{busySaving=false;saveStatus();}
 }
 function place(el,rect){[el.style.left,el.style.top,el.style.width,el.style.height]=rect.map(z=>z+'%');}
 function removeTurn(){if(turn){const old=turn;turn=null;old.nextElementSibling?.classList.contains('page-turn-shadow')&&old.nextElementSibling.remove();old.remove();}}
@@ -216,14 +262,12 @@ function renderResponsiveCapstone(page,entry){
   'My next step, owner and target date:'
  ];
  for(const [i,f] of entry.fields.entries()){
-  const id=idFor(index,f),card=node('div','capstone-card'),label=node('label','capstone-label'),question=node('p','capstone-question',prompts[i]),answer=node('textarea','capstone-answer'),hint=node('p','capstone-note');
-  answer.id='answer-'+id;label.htmlFor=answer.id;
+  const id=idFor(index,f),card=node('div','capstone-card'),label=node('label','capstone-label'),question=node('p','capstone-question',prompts[i]),hint=node('p','capstone-note');
   if(i<6)label.append(node('span','capstone-number',String(i+1).padStart(2,'0')));
   label.append(i<6?f.label:'My reflection');
   question.id='question-'+id;hint.id='reflection-note-'+id;
   hint.append('No word limit. Select ',node('strong','','Save reflection'),' to download your answer as a PDF later.');
-  answer.setAttribute('aria-describedby',question.id+' '+hint.id);
-  bindAnswer(answer,f);card.append(label,question,answer,hint);body.append(card);
+  card.append(label,question,createReflection(index,f,question.id+' '+hint.id),hint,node('p','attachment-help','Files and photos stay in this browser. Up to 10 MB per file.'));body.append(card);
  }
  artboard.append(brand,body);page.replaceChildren(artboard);
 }
@@ -250,25 +294,20 @@ function render(){
  entry.jumps.forEach(o=>{const a=document.createElement('a');a.className='jump';a.href='#page-'+o.page;a.textContent='Go to '+o.label;place(a,o.rect);
  a.addEventListener('click',e=>{e.preventDefault();openChapter(o.page-1);});artboard.append(a);});
  for(const f of entry.fields){
-  const id=(index+1)+'-'+f.key,input=document.createElement(f.multi?'textarea':'input');if(!f.multi)input.type='text';input.className='entry';input.setAttribute('aria-label',f.label);
-  const rect=[...f.rect];
   if(f.multi){
-   const hint=document.createElement('p'),save=document.createElement('strong');
-   hint.id='reflection-note-'+id;hint.className='reflection-note';save.textContent='Save reflection';
-   input.setAttribute('aria-describedby',hint.id);
-   if(f.key==='reflection'){
-    hint.classList.add('reflection-note-main');
-    hint.append('No word limit. Select ',save,' to download your answer as a PDF later.');
-    page.append(hint);
-   }else{
-    const first=document.createElement('span'),second=document.createElement('span');
-    first.textContent='No word limit.';second.append(save,' for PDF.');hint.append(first,second);
-    if(rect[1]>70)rect[3]=4.0;
-    [hint.style.left,hint.style.top,hint.style.width]=[rect[0],rect[1]+rect[3]+.3,rect[2]].map(n=>n+'%');
-    artboard.append(hint);
-   }
+   const id=idFor(index,f),crop=node('div','chapter-printed'),writing=node('div','chapter-writing'),hint=node('p','reflection-note reflection-note-main'),number=node('span','print-number',String(index+1));
+   crop.style.aspectRatio='1191 / '+(1685*f.rect[1]/100);
+   crop.append(img);artboard.prepend(crop);
+   hint.id='reflection-note-'+id;
+   hint.append('No word limit. Select ',node('strong','','Save reflection'),' to download your answer as a PDF later.');
+   writing.append(createReflection(index,f,hint.id),node('p','attachment-help','Files and photos stay in this browser. Up to 10 MB per file.'));
+   number.setAttribute('aria-hidden','true');
+   page.append(writing,number,hint);
+  }else{
+   const input=node('input','entry');
+   input.type='text';input.setAttribute('aria-label',f.label);
+   place(input,f.rect);bindAnswer(input,f);artboard.append(input);
   }
-  place(input,rect);bindAnswer(input,f);artboard.append(input);
  }
  announcePage();
 }
@@ -319,12 +358,13 @@ function savedEntries(){
  return pages.flatMap((p,i)=>{
   const answers=p.fields.flatMap(f=>{
    const v=notes[idFor(i,f)];
-   return typeof v==='string'&&v.trim()?[{label:f.label,value:v.trim()}]:[];
+   const extra=richNotes[idFor(i,f)],files=extra?.files||[];
+   return (typeof v==='string'&&v.trim())||files.length?[{label:f.label,value:typeof v==='string'?v:'',runs:extra?.runs,files}]:[];
   });
   return answers.length?[{number:i+1,title:titleFor(i),answers,takeaways:exportTakeaways[i]}]:[];
  });
 }
-function createLearningPDF(entries){
+async function createLearningPDF(entries){
  const sheetW=595,sheetH=842,scale=2,left=50,right=545,bottom=775, art=[];
  let cv,ctx,y,pageNo=0;
  function newPage(){
@@ -364,6 +404,35 @@ function createLearningPDF(entries){
   if(y+step>bottom)newPage();
   ctx.font=font;ctx.fillStyle=color;ctx.fillText(t,left,y);y+=step;
  }
+ function richRows(runs){
+  const max=right-left, step=19;
+  let line=[],w=0;
+  function flush(){
+   if(y+step>bottom)newPage();
+   let x=left;
+   for(const part of line){ctx.font=part.font;ctx.fillStyle=part.color;ctx.fillText(part.text,x,y);x+=part.w;}
+   y+=step;line=[];w=0;
+  }
+  for(const r of runs){
+   const font=(r.italic?'italic ':'')+(r.bold?'700 ':'')+'14px sans-serif',color=normalizeColor(r.color)||'#2b2940';
+   for(const token of r.text.replace(/\r/g,'').match(/\n|[^\S\n]+|[^\s]+/gu)||[]){
+    if(token==='\n'){flush();continue;}
+    if(!line.length&&!token.trim())continue;
+    ctx.font=font;const width=ctx.measureText(token).width;
+    if(w+width>max&&line.length)flush();
+    if(width<=max){
+     if(line.length||token.trim()){line.push({text:token,font,color,w:width});w+=width;}
+    }else{
+     for(const c of Array.from(token)){
+      ctx.font=font;const cw=ctx.measureText(c).width;
+      if(w+cw>max&&line.length)flush();
+      line.push({text:c,font,color,w:cw});w+=cw;
+     }
+    }
+   }
+  }
+  if(line.length)flush();
+ }
  newPage();
  for(const e of entries){
   if(y+120>bottom)newPage();
@@ -386,7 +455,22 @@ function createLearningPDF(entries){
    if(y+55>bottom)newPage();
    for(const t of splitRows(ans.label,'700 13px sans-serif'))row(t,'700 13px sans-serif','#211545',18);
    y+=4;
-   for(const t of splitRows(ans.value,'14px sans-serif'))row(t,'14px sans-serif','#2b2940',19);
+   if(ans.runs?.length)richRows(ans.runs);
+   else if(ans.value)for(const t of splitRows(ans.value,'14px sans-serif'))row(t,'14px sans-serif','#2b2940',19);
+   for(const f of ans.files){
+    for(const t of splitRows((f.photo?'Photo: ':'Attachment: ')+f.name,'12px sans-serif'))row(t,'12px sans-serif','#49356b',17);
+    if(f.photo){
+     try{
+      const data=await fetchFile(f.id);if(!data)throw Error();
+      const image=await createImageBitmap(data);
+      try{
+       const scale=Math.min((right-left)/image.width,260/image.height,1),h=image.height*scale;
+       if(y+h+10>bottom)newPage();
+       ctx.drawImage(image,left,y,image.width*scale,h);y+=h+10;
+      }finally{image.close();}
+     }catch{row('Photo unavailable in this browser.','12px sans-serif','#49356b',17);}
+    }
+   }
    y+=13;
   }
   y+=7;
@@ -409,15 +493,211 @@ function createLearningPDF(entries){
  put('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
  return new Blob(chunks,{type:'application/pdf'});
 }
-$('downloadPdf').addEventListener('click',()=>{
+$('downloadPdf').addEventListener('click',async()=>{
+ if(busySaving)return;
  const entries=savedEntries();
  if(!entries.length){feedback='Save a reflection first, then download your PDF.';saveStatus();return;}
+ $('downloadPdf').disabled=true;
  try{
-  const url=URL.createObjectURL(createLearningPDF(entries)),link=document.createElement('a');
+  const url=URL.createObjectURL(await createLearningPDF(entries)),link=document.createElement('a');
   link.href=url;link.download='AI-FINNOV-My-Saved-Learning.pdf';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),12000);
   feedback=Object.keys(drafts).length?'PDF downloaded. Unsaved changes were not included.':'PDF downloaded with saved answers and matching chapter takeaways.';saveStatus();
  }catch{feedback='Could not create the PDF. Your saved answers are unchanged.';saveStatus();}
+ finally{$('downloadPdf').disabled=false;}
 });
+
+const textColors={'#211545':'Ink','#49218e':'Purple','#194b82':'Blue','#166447':'Green','#a12749':'Berry'};
+const draftRich=Object.create(null), stagedFiles=new Map();
+let attachmentDB, busySaving=false;
+function localFiles(){
+ if(!attachmentDB){
+  attachmentDB=new Promise((resolve,reject)=>{
+   const open=indexedDB.open('finnov-reflection-files',1);
+   open.onupgradeneeded=()=>open.result.createObjectStore('files');
+   open.onsuccess=()=>resolve(open.result);
+   open.onerror=()=>reject(open.error);
+   open.onblocked=()=>reject(Error('File storage unavailable'));
+  }).catch(e=>{attachmentDB=null;throw e;});
+ }
+ return attachmentDB;
+}
+async function storeFiles(records){
+ if(!records.length)return;
+ const db=await localFiles();
+ await new Promise((resolve,reject)=>{
+  const tx=db.transaction('files','readwrite'),fileStore=tx.objectStore('files');
+  tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error);
+  for(const [id,file] of records)fileStore.put(file,id);
+ });
+}
+async function fetchFile(id){
+ if(stagedFiles.has(id))return stagedFiles.get(id);
+ const db=await localFiles();
+ return new Promise((resolve,reject)=>{
+  const req=db.transaction('files').objectStore('files').get(id);
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+}
+async function removeFiles(keys){
+ if(!keys.length)return;
+ try{
+  const db=await localFiles(),tx=db.transaction('files','readwrite'),store=tx.objectStore('files');
+  for(const id of keys)store.delete(id);
+ }catch{}
+}
+const normalizeColor=value=>{
+ const v=(value||'').trim().toLowerCase();
+ if(own(textColors,v))return v;
+ const m=v.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+ const hex=m?'#'+m.slice(1).map(x=>Number(x).toString(16).padStart(2,'0')).join(''):'';
+ return own(textColors,hex)?hex:'';
+};
+const asRuns=text=>text?[{text}]:[];
+function readRuns(root){
+ const out=[];
+ const add=(text,bold,italic,color)=>{
+  if(!text)return;
+  const last=out.at(-1),b=!!bold,i=!!italic,c=color||'';
+  if(last&&!!last.bold===b&&!!last.italic===i&&(last.color||'')===c)last.text+=text;
+  else out.push({text,...(b?{bold:true}:{}),...(i?{italic:true}:{}),...(c?{color:c}:{})});
+ };
+ const endsLine=()=>out.at(-1)?.text.endsWith('\n');
+ function walk(n,b,i,c){
+  if(n.nodeType===3){add(n.nodeValue,b,i,c);return;}
+  if(n.nodeType!==1||['SCRIPT','STYLE','META','LINK'].includes(n.tagName))return;
+  const t=n.tagName,st=n.style;
+  if(t==='BR'){add('\n',false,false,'');return;}
+  const block=/^(DIV|P|LI)$/.test(t)&&n!==root;
+  if(block&&out.length&&!endsLine())add('\n',false,false,'');
+  const nextB=st.fontWeight==='normal'?false:b||t==='B'||t==='STRONG'||st.fontWeight==='bold'||Number(st.fontWeight)>500;
+  const nextI=st.fontStyle==='normal'?false:i||t==='I'||t==='EM'||st.fontStyle==='italic';
+  const nextC=normalizeColor(st.color||n.getAttribute('color'))||c;
+  for(const child of n.childNodes)walk(child,nextB,nextI,nextC);
+  if(block&&out.length&&!endsLine())add('\n',false,false,'');
+ }
+ walk(root,false,false,'');
+ if(out.length&&!out.some(r=>r.text.trim()))return [];
+ return out;
+}
+function fillRuns(el,runs){
+ for(const r of runs){
+  if(typeof r?.text!=='string')continue;
+  const span=document.createElement('span');
+  if(r.bold)span.style.fontWeight='bold';
+  if(r.italic)span.style.fontStyle='italic';
+  const c=normalizeColor(r.color);if(c)span.style.color=c;
+  span.textContent=r.text;el.append(span);
+ }
+}
+function createReflection(i,f,description){
+ const id=idFor(i,f),stored=draftRich[id]||richNotes[id];
+ let files=Array.isArray(stored?.files)?[...stored.files]:[];
+ const shell=node('div','rich-reflection'),tools=node('div','rich-toolbar'),edit=node('div','rich-input'),assets=node('div','rich-assets'),status=node('p','rich-feedback');
+ tools.setAttribute('role','group');tools.setAttribute('aria-label','Reflection editing tools');
+ edit.id='answer-'+id;edit.contentEditable='true';edit.setAttribute('role','textbox');
+ edit.setAttribute('aria-multiline','true');edit.setAttribute('aria-label',f.label);
+ if(description)edit.setAttribute('aria-describedby',description);
+ edit.dataset.placeholder='Type here';status.setAttribute('role','status');
+ fillRuns(edit,Array.isArray(stored?.runs)?stored.runs:asRuns(valueFor(i,f)));
+ function changed(runs=readRuns(edit)){
+  feedback='';
+  draftRich[id]={runs,files:[...files]};
+  drafts[id]=runs.map(a=>a.text).join('');
+  if(!drafts[id].trim()&&!files.length&&!notes[id]&&!richNotes[id]){
+   delete drafts[id];delete draftRich[id];
+  }
+  saveStatus();
+ }
+ let selection;
+ function remember(){
+  const s=window.getSelection();
+  if(s?.rangeCount&&edit.contains(s.getRangeAt(0).commonAncestorContainer))selection=s.getRangeAt(0).cloneRange();
+ }
+ function restore(){
+  edit.focus({preventScroll:true});
+  const sel=window.getSelection();
+  if(selection&&edit.contains(selection.commonAncestorContainer)){sel.removeAllRanges();sel.addRange(selection);}
+  else if(!sel.rangeCount||!edit.contains(sel.getRangeAt(0).commonAncestorContainer)){
+   const r=document.createRange();r.selectNodeContents(edit);r.collapse(false);sel.removeAllRanges();sel.addRange(r);
+  }
+ }
+ function editButton(title,caption,command){
+  const button=node('button','',caption);
+  button.type='button';button.title=title;button.setAttribute('aria-label',title);
+  button.setAttribute('aria-pressed','false');
+  if(command==='bold')button.style.fontWeight='bold';
+  if(command==='italic')button.style.fontStyle='italic';
+  button.addEventListener('pointerdown',remember);
+  button.addEventListener('mousedown',e=>e.preventDefault());
+  button.addEventListener('click',()=>{restore();document.execCommand(command);remember();refreshButtons();changed();});
+  return button;
+ }
+ const bold=editButton('Bold','B','bold'),italic=editButton('Italic','I','italic');
+ function refreshButtons(){
+  for(const [b,c] of [[bold,'bold'],[italic,'italic']])b.setAttribute('aria-pressed',String(document.queryCommandState(c)));
+ }
+ const color=node('select');color.setAttribute('aria-label','Text color');
+ const placeholder=node('option','','Text color');placeholder.value='';placeholder.disabled=true;placeholder.selected=true;color.append(placeholder);
+ for(const [value,name] of Object.entries(textColors)){const item=node('option','',name);item.value=value;color.append(item);}
+ color.addEventListener('pointerdown',remember);
+ color.addEventListener('change',()=>{const v=color.value;restore();document.execCommand('foreColor',false,v);color.value='';remember();changed();});
+ edit.addEventListener('input',()=>{if(edit.innerHTML==='<br>')edit.replaceChildren();remember();refreshButtons();changed();});
+ for(const event of ['keyup','mouseup','touchend','focusout'])edit.addEventListener(event,()=>{remember();refreshButtons();});
+ edit.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData?.getData('text/plain')||'');});
+ edit.addEventListener('drop',e=>e.preventDefault());
+ function makeFilePicker(photo){
+  const caption=photo?'Add photo':'Attach file',button=node('button','',caption),input=node('input');
+  button.type='button';input.type='file';input.multiple=true;input.hidden=true;
+  if(photo)input.accept='image/jpeg,image/png,image/webp,image/gif';
+  button.addEventListener('click',()=>input.click());
+  input.addEventListener('change',()=>{
+   const messages=[];
+   for(const file of input.files){
+    if(photo&&!/^image\/(jpeg|png|webp|gif)$/.test(file.type)){messages.push('Choose a JPG, PNG, WebP or GIF photo.');continue;}
+    if(file.size>10*1024*1024){messages.push('Each file must be 10 MB or smaller.');continue;}
+    const fileId=crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+    stagedFiles.set(fileId,file);files.push({id:fileId,name:file.name,photo});
+   }
+   status.textContent=[...new Set(messages)].join(' ');
+   input.value='';renderFiles();changed();
+  });
+  return [button,input];
+ }
+ function renderFiles(){
+  assets.replaceChildren();
+  for(const meta of files){
+   const item=node('div','rich-asset');
+   if(meta.photo){
+    fetchFile(meta.id).then(file=>{
+     if(!file||!item.isConnected)return;
+     const img=node('img'),url=URL.createObjectURL(file);
+     img.alt='Photo: '+meta.name;
+     const revoke=()=>URL.revokeObjectURL(url);
+     img.onload=revoke;img.onerror=revoke;img.src=url;item.prepend(img);
+    }).catch(()=>{});
+   }
+   const download=node('button','asset-download',meta.name),remove=node('button','asset-remove','Remove');
+   download.type=remove.type='button';
+   download.setAttribute('aria-label','Download '+meta.name);
+   remove.setAttribute('aria-label','Remove '+meta.name);
+   download.addEventListener('click',async()=>{
+    try{
+     const file=await fetchFile(meta.id);if(!file)throw Error();
+     const url=URL.createObjectURL(file),link=node('a');
+     link.href=url;link.download=meta.name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),12000);
+    }catch{status.textContent='This file is not available in this browser.';}
+   });
+   remove.addEventListener('click',()=>{
+    files=files.filter(x=>x.id!==meta.id);
+    if(!busySaving&&!richNotes[id]?.files?.some(x=>x.id===meta.id))stagedFiles.delete(meta.id);
+    renderFiles();changed();
+   });
+   item.append(download,remove);assets.append(item);
+  }
+ }
+ tools.append(bold,italic,color,...makeFilePicker(false),...makeFilePicker(true));
+ shell.append(tools,edit,assets,status);renderFiles();return shell;
+}
 
 render();persist();saveStatus();
 </script></body></html>
